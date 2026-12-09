@@ -31,7 +31,7 @@ jobs:
           python-version: "3.14"
       - name: Download Google's official prebuilt lpmake (AOSP kernel/prebuilts/build-tools)
         run: |
-          git clone --depth 1 --filter=blob:none --sparse \
+          git clone --depth 1 --branch main --filter=blob:none --sparse \
             https://android.googlesource.com/kernel/prebuilts/build-tools "$RUNNER_TEMP/bt"
           git -C "$RUNNER_TEMP/bt" sparse-checkout set linux-x86
           echo "build-tools commit: $(git -C "$RUNNER_TEMP/bt" rev-parse HEAD)"
