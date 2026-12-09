@@ -1,0 +1,75 @@
+# SuperSafe: a safe, verified super.img builder (free)
+
+SuperSafe builds the `super.img` that newer OPPO / realme / OnePlus firmware leaves out (the
+"super.img missing" problem). It is free, open source and works offline. It refuses to build
+anything that could damage a customer's phone.
+
+## How to use
+
+1. Extract the firmware. You need the folder that contains `META` and `IMAGES`.
+2. Open `SuperSafe.exe` and click **Select folder...**.
+3. Pick the **region (NV)** of the phone you are repairing (for example `IN` for India).
+4. Read the safety checks:
+   - red ✖ = blocked; fix the problem first
+   - orange ⚠ = read it and tick "I have read the warnings"
+   - green ✔ = fine
+5. Click **Build super.img**. The tool builds the file, then **re-reads and verifies every byte**.
+   The file is safe to flash only when you see **SAFE TO FLASH**.
+6. Load the scatter file in your flash tool. `super.img` is saved in the `IMAGES` folder, next to
+   the scatter, so the flash tool picks it up automatically.
+
+Click **Hinglish** (top right) to switch language.
+
+## What it checks before building
+
+| Check | Why |
+|---|---|
+| Factory partition table (`super_meta.<nv>.raw`) valid (SHA-256) | Uses the phone maker's exact layout |
+| JSON agrees with the factory table | Catches mixed regions or firmware |
+| Every partition has its image file | A missing image means the phone will not boot |
+| Images are complete (filesystem size vs file size, sparse structure) | Catches broken or partial downloads |
+| Image fits its partition, 4096-byte aligned | The same rules Google's lpmake enforces |
+| Group and super size limits | The same rules Google's lpmake enforces |
+| Super size vs scatter / rawprogram | Catches firmware for a different model |
+| Free disk space, existing `super.img` | An existing file is kept as a backup, never overwritten |
+
+## What it checks after building
+
+The verifier has its own independent reader, separate from the writer. It checks:
+
+- the geometry, both copies, with SHA-256 checksums
+- every metadata copy (all slots, primary and backup), with the same validation rules Android uses at boot
+- no partitions overlap and every extent stays inside super
+- every byte of every partition image, compared against the source files
+
+It also writes `super.img.report.txt`, which contains the layout, all checks, the SHA-256 of the
+output, and the equivalent Google `lpmake` command.
+
+## Safety by design
+
+- It never modifies the firmware folder's files. The output is written to a temporary file and
+  renamed only after it has been fully written and verified.
+- It never follows JSON paths that point outside the firmware folder.
+- It makes no network connections and collects no telemetry. It does not need administrator rights.
+
+## Command line
+
+```
+SuperSafe.exe <firmware folder> --check              (checks only)
+SuperSafe.exe <firmware folder> --nv 00011011        (build)
+              [--out FILE] [--raw] [--yes] [--hinglish]
+```
+`--yes` confirms orange warnings. Nothing can override a red blocker.
+
+## Building from source
+
+```
+python -m venv .venv
+.venv\Scripts\pip install pyinstaller
+.venv\Scripts\python -m PyInstaller --onefile --windowed --name SuperSafe run_supersafe.py
+python tests\test_all.py
+```
+
+## License
+
+Apache License 2.0. Contains a Python port of AOSP liblp / libsparse / lpmake (Apache 2.0); see NOTICE.

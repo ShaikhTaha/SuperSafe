@@ -1,0 +1,43 @@
+name: Tests + compare with Google lpmake
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python tests/test_all.py
+
+  google-lpmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Download Google's official prebuilt lpmake (AOSP kernel/prebuilts/build-tools)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://android.googlesource.com/kernel/prebuilts/build-tools "$RUNNER_TEMP/bt"
+          git -C "$RUNNER_TEMP/bt" sparse-checkout set linux-x86
+          echo "build-tools commit: $(git -C "$RUNNER_TEMP/bt" rev-parse HEAD)"
+          LPMAKE=$(find "$RUNNER_TEMP/bt" -path '*linux-x86/bin/lpmake' | head -1)
+          test -n "$LPMAKE" || { echo "lpmake not found"; exit 1; }
+          echo "BIN=$(dirname "$LPMAKE")" >> "$GITHUB_ENV"
+          ls -l "$(dirname "$LPMAKE")" | grep -E ' (lpmake|lpdump|simg2img)$' || true
+      - name: Compare byte for byte
+        run: python tests/compare_lpmake.py --bin "$BIN"

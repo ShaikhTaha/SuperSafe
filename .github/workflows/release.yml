@@ -1,0 +1,43 @@
+name: Release SuperSafe.exe
+
+# Push a tag like v1.0.0 to publish. The EXE is built here, from this public code,
+# and only after every test passes and the output matches Google's lpmake byte for byte.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  checks:
+    uses: ./.github/workflows/compare-lpmake.yml
+
+  build:
+    needs: checks
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Tag must match supersafe/__init__.py version
+        shell: bash
+        run: |
+          V=$(python -c "import supersafe; print(supersafe.__version__)")
+          test "v$V" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != version v$V"; exit 1; }
+      - run: pip install pyinstaller==6.22.3
+      - run: python -m PyInstaller --onefile --windowed --name SuperSafe run_supersafe.py
+      - name: Smoke test the EXE
+        shell: bash
+        run: ./dist/SuperSafe.exe --version
+      - name: Checksum
+        shell: bash
+        run: cd dist && sha256sum SuperSafe.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/SuperSafe.exe dist/SHA256SUMS.txt \
+            --title "SuperSafe $GITHUB_REF_NAME" \
+            --notes "Free, offline super.img builder. Built by GitHub Actions from this exact source code. SHA-256: $(cut -d' ' -f1 dist/SHA256SUMS.txt)"

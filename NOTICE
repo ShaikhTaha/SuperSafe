@@ -1,0 +1,7 @@
+SuperSafe
+Copyright 2026 SuperSafe contributors
+
+This product includes a Python port of code from the Android Open Source Project
+(platform/system/core/fs_mgr/liblp, platform/system/core/libsparse and
+platform/system/extras/partition_tools/lpmake.cc),
+Copyright (C) The Android Open Source Project, licensed under the Apache License 2.0.
