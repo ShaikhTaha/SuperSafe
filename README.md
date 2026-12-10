@@ -9,6 +9,27 @@ anything that could damage a customer's phone.
 A full beginner guide (what it does, every step, and what happens behind the scenes, in English and
 Hinglish) is built into the app: click **? Guide / Help** at the top right.
 
+## Download
+
+Download **SuperSafe.exe** from the [latest release](https://github.com/ShaikhTaha/SuperSafe/releases/latest).
+Nothing to install, no admin rights needed, works offline.
+
+### "Windows protected your PC" warning
+
+It is common to see this blue warning the first time you run SuperSafe. Windows SmartScreen shows it for
+new apps that are not code-signed. It does not mean the file is harmful: SuperSafe is open source and
+the EXE is built by GitHub Actions from the public code.
+
+To run it:
+
+1. Click **More info** (the small link under the message).
+2. Click **Run anyway**.
+
+You only need to do this once for each new version.
+
+To check the download, compare its SHA-256 with the one shown on the release page. In PowerShell:
+`Get-FileHash SuperSafe.exe`
+
 ## How to use
 
 1. Extract the firmware. You need the folder that contains `META` and `IMAGES`.
