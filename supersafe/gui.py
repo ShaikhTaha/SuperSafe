@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from . import __version__, engine, firmware, planner
-from .i18n import LANG, human, t
+from .i18n import LANG, fix, human, t
 
 COLORS = {"BLOCK": "#C62828", "CONFIRM": "#E65100", "INFO": "#2E7D32"}
 ICONS = {"BLOCK": "✖", "CONFIRM": "⚠", "INFO": "✔"}
@@ -87,6 +87,7 @@ class App:
         for lvl, col in COLORS.items():
             self.txt.tag_configure(lvl, foreground=col)
         self.txt.tag_configure("bold", font=("Segoe UI", 10, "bold"))
+        self.txt.tag_configure("fix", foreground="#37474F", lmargin1=34, lmargin2=34, spacing3=4)
         opts = ttk.Frame(self.f3)
         opts.pack(fill="x", pady=(6, 0), before=txtwrap, side="bottom")
         self.ack_var = tk.BooleanVar(value=False)
@@ -236,6 +237,8 @@ class App:
             for f in sorted(p.findings, key=lambda f: order[f.level]):
                 self.txt.insert("end", f" {ICONS[f.level]}  ", (f.level, "bold"))
                 self.txt.insert("end", f.text + "\n", f.level if f.level != "INFO" else ())
+                if f.fix_text:
+                    self.txt.insert("end", f"\u2192 {t('fix_label')} {f.fix_text}\n", "fix")
             self.out_var.set(p.out_path)
             if p.blocked:
                 self.status.configure(text=t("blocked"), foreground=COLORS["BLOCK"])
@@ -251,6 +254,9 @@ class App:
             for level, code, params in self.scan_findings:
                 self.txt.insert("end", f" {ICONS[level]}  ", (level, "bold"))
                 self.txt.insert("end", t(code, **params) + "\n", level if level != "INFO" else ())
+                hint = fix(code, **params) if level != "INFO" else None
+                if hint:
+                    self.txt.insert("end", f"\u2192 {t('fix_label')} {hint}\n", "fix")
             self.out_var.set("")
             self.status.configure(text=t("dump_status") if self.scan_findings else "",
                                   foreground=COLORS["BLOCK"])

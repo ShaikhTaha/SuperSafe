@@ -5,7 +5,7 @@ import argparse
 import sys
 
 from . import __version__, engine, firmware, planner
-from .i18n import LANG, human, t
+from .i18n import LANG, fix, human, t
 
 
 def main(argv=None) -> int:
@@ -26,6 +26,9 @@ def main(argv=None) -> int:
     except firmware.DumpFolder as e:
         for level, code, params in e.findings:
             print(f"[{level:7}] {t(code, **params)}")
+            hint = fix(code, **params) if level != "INFO" else None
+            if hint:
+                print(f"          {t('fix_label')} {hint}")
         print("\nNOT OFFICIAL FIRMWARE - nothing was built.")
         return 2
     except firmware.FirmwareError as e:
@@ -43,6 +46,8 @@ def main(argv=None) -> int:
     plan = planner.make_plan(fw, vs[0], out_path=a.out, sparse=not a.raw)
     for f in plan.findings:
         print(f"[{f.level:7}] {f.text}")
+        if f.fix_text:
+            print(f"          {t('fix_label')} {f.fix_text}")
     if plan.blocked:
         print("\nBLOCKED - fix the problems above.")
         return 1

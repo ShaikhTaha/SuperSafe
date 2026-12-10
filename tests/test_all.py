@@ -377,5 +377,20 @@ class TestDumpDetection(Base):
         self.assertFalse(p.blocked)
 
 
+class TestFixTexts(unittest.TestCase):
+    def test_every_red_and_orange_finding_has_a_fix_in_both_languages(self):
+        import glob, re
+        from supersafe import i18n
+        src = "".join(open(f, encoding="utf-8").read()
+                      for f in glob.glob(os.path.join(os.path.dirname(HERE), "supersafe", "*.py")))
+        codes = set(re.findall(r'\((?:BLOCK|CONFIRM), "([a-z0-9_]+)"', src))
+        codes |= {"variant_warning_multiple_block_devices", "variant_warning_super_meta_guessed"}
+        self.assertGreater(len(codes), 20)
+        for c in sorted(codes):
+            self.assertIn(c, i18n.FIX, c)
+            en, hi = i18n.FIX[c]
+            self.assertTrue(en.strip() and hi.strip(), c)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

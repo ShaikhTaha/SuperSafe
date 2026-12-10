@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from . import lp
 from .firmware import Firmware, Variant, probe_fs, FirmwareError
-from .i18n import human, t
+from .i18n import fix, human, t
 from .sparse import ImageSource, SparseError
 
 BLOCK, CONFIRM, INFO = "BLOCK", "CONFIRM", "INFO"
@@ -30,6 +30,10 @@ class Finding:
     @property
     def text(self) -> str:
         return t(self.code, **self.params)
+
+    @property
+    def fix_text(self) -> str | None:
+        return fix(self.code, **self.params) if self.level != INFO else None
 
 
 @dataclass

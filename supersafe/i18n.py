@@ -190,3 +190,134 @@ def human(n: int | None) -> str:
         if n >= div:
             return f"{n / div:.2f} {unit}"
     return f"{n} B"
+
+
+# ---- "How to fix" for every red / orange finding: (English, Hinglish)
+FIX: dict[str, tuple[str, str]] = {
+    "variant_warning_multiple_block_devices": (
+        "This phone does not use a single super.img. Flash the official firmware with its own flash tool as it is.",
+        "Ye phone ek single super.img use nahi karta. Official firmware ko uske flash tool se waise hi flash karo."),
+    "variant_warning_super_meta_guessed": (
+        "Check that the NV ID in the super_meta file name matches the region you picked. If unsure, use a firmware "
+        "package where every region has its own super_meta.<nv>.raw.",
+        "Check karo ki super_meta file ke naam ka NV ID aapke chune hue region se match kare. Doubt ho to aisa "
+        "firmware lo jisme har region ki apni super_meta.<nv>.raw ho."),
+    "factory_bad": (
+        "Delete the extracted folder and extract the firmware zip again (use 7-Zip). If it is still damaged, "
+        "download the firmware again: the download was corrupted.",
+        "Extract kiya hua folder delete karo aur zip dobara extract karo (7-Zip se). Phir bhi kharab ho to firmware "
+        "dobara download karo: download corrupt hua tha."),
+    "factory_mismatch": (
+        "Pick the correct region (NV ID) in step 2. Never mix files from two downloads: extract ONE firmware "
+        "package into a new, empty folder.",
+        "Step 2 me sahi region (NV ID) chuno. Do alag downloads ki files mix mat karo: EK firmware package naye "
+        "khaali folder me extract karo."),
+    "factory_missing": (
+        "Best: find a firmware package that includes IMAGES\\super_meta.<nv>.raw. If none exists, you may "
+        "continue, but test the result on one phone before using it on customers' phones.",
+        "Best: aisa firmware dhoondo jisme IMAGES\\super_meta.<nv>.raw ho. Na mile to aage badh sakte ho, par "
+        "customers ke phone se pehle ek phone par test karo."),
+    "layout_error": (
+        "The firmware's super_def file is inconsistent. Extract or download the firmware again. Do not edit the "
+        "JSON by hand.",
+        "Firmware ki super_def file galat hai. Firmware dobara extract/download karo. JSON ko haath se edit mat karo."),
+    "image_missing": (
+        "Extract the firmware again and check that {path} exists. If the download came in parts (.zip.001, "
+        ".zip.002 ...), put all parts in one folder and extract the first one.",
+        "Firmware dobara extract karo aur check karo ki {path} maujood hai. Download parts me tha (.zip.001, "
+        ".zip.002 ...) to saare parts ek folder me rakho aur pehla part extract karo."),
+    "image_no_path": (
+        "This firmware's JSON is incomplete. Download the firmware again or use a different version.",
+        "Is firmware ka JSON adhoora hai. Firmware dobara download karo ya dusra version lo."),
+    "image_for_empty": (
+        "This firmware's JSON is inconsistent. Download the firmware again or use a different version.",
+        "Is firmware ka JSON galat hai. Firmware dobara download karo ya dusra version lo."),
+    "image_damaged": (
+        "Extract the firmware again. If it still fails, download it again (compare the MD5/SHA if the site gives one).",
+        "Firmware dobara extract karo. Phir bhi fail ho to dobara download karo (site MD5/SHA de to match karo)."),
+    "image_unaligned": (
+        "The file was cut short. Extract again; if it repeats, download the firmware again.",
+        "File beech me kat gayi hai. Dobara extract karo; phir bhi aaye to firmware dobara download karo."),
+    "image_too_big": (
+        "This image is from a different firmware or model. Use the images and super_def from the SAME firmware package.",
+        "Ye image kisi aur firmware/model ki hai. Images aur super_def EK HI firmware package se lo."),
+    "fs_truncated": (
+        "Download the firmware again: the download stopped early, or the disk got full while extracting. Make sure "
+        "the drive has enough free space before extracting.",
+        "Firmware dobara download karo: download beech me ruk gaya ya extract karte waqt disk full ho gayi. Extract "
+        "se pehle drive me kaafi jagah rakho."),
+    "fs_unknown": (
+        "Make sure this is the original image for {part} (not renamed or encrypted). If the firmware is official and "
+        "untouched, you can continue.",
+        "Confirm karo ki ye {part} ki original image hai (rename ya encrypted nahi). Firmware official aur untouched "
+        "ho to aage badh sakte ho."),
+    "fs_empty": (
+        "Normal for some unused partitions (for example my_company, my_carrier). If {part} should contain data, "
+        "extract the firmware again.",
+        "Kuch unused partitions ke liye normal hai (jaise my_company, my_carrier). Agar {part} me data hona chahiye "
+        "to firmware dobara extract karo."),
+    "name_mismatch": (
+        "If the firmware is official and you did not rename or swap any files, you can continue. Otherwise restore "
+        "the original files.",
+        "Firmware official hai aur aapne koi file rename/swap nahi ki to aage badh sakte ho. Warna original files "
+        "wapas rakho."),
+    "image_shared": (
+        "Official packages rarely do this. Extract the firmware again into an empty folder; continue only if it "
+        "still appears.",
+        "Official packages me aisa kam hota hai. Firmware khaali folder me dobara extract karo; phir bhi aaye tabhi "
+        "aage badho."),
+    "image_size0_from_file": (
+        "Normal for some OPPO packages. Nothing to do unless other warnings appear.",
+        "Kuch OPPO packages me normal hai. Jab tak dusri warnings na aayein, kuch karne ki zaroorat nahi."),
+    "scatter_too_small": (
+        "This firmware is for another model or variant. Check the exact model number (Settings > About phone, or "
+        "the box sticker) and download firmware for exactly that model.",
+        "Ye firmware kisi aur model/variant ka hai. Exact model number check karo (Settings > About phone ya box "
+        "sticker) aur bilkul usi model ka firmware download karo."),
+    "scatter_differs": (
+        "Usually harmless. Make sure the firmware matches the phone's exact model number.",
+        "Aam taur par koi problem nahi. Bas confirm karo ki firmware phone ke exact model number ka hai."),
+    "no_space": (
+        "Free at least {need} on this drive (empty the Recycle Bin, delete old firmware), or choose an output file "
+        "on another drive.",
+        "Is drive par kam se kam {need} khaali karo (Recycle Bin khaali karo, purane firmware delete karo), ya output "
+        "file dusri drive par rakho."),
+    "identity_in_firmware": (
+        "Build normally, but in the flash tool UNTICK nvram, nvdata, nvcfg, proinfo, protect1, protect2, persist and "
+        "otp before flashing a customer's phone.",
+        "Build normal karo, par customer ka phone flash karne se pehle flash tool me nvram, nvdata, nvcfg, proinfo, "
+        "protect1, protect2, persist aur otp ko UNTICK karo."),
+    "dump_folder": (
+        "Get the OFFICIAL firmware (its folder has META and IMAGES, or it is one .ofp file). Extract it into a new, "
+        "empty folder and select that folder.",
+        "OFFICIAL firmware lo (uske folder me META aur IMAGES hote hain, ya ek .ofp file hoti hai). Use naye khaali "
+        "folder me extract karo aur wahi folder chuno."),
+    "dump_identity": (
+        "Never tick these partitions in a flash tool for another phone, and remove them before sharing this folder.",
+        "Dusre phone ke liye flash tool me in partitions ko kabhi tick mat karo, aur folder share karne se pehle "
+        "inhe hata do."),
+    "super_snapshot": (
+        "Do not flash this super.img. Build a fresh one from official firmware with SuperSafe.",
+        "Ye super.img flash mat karo. Official firmware se SuperSafe me naya super.img banao."),
+    "super_fs_overflow": (
+        "Do not flash this super.img. Build a fresh one from official firmware with SuperSafe.",
+        "Ye super.img flash mat karo. Official firmware se SuperSafe me naya super.img banao."),
+    "super_device_written": (
+        "Prefer building a fresh super.img from official firmware with SuperSafe.",
+        "Official firmware se SuperSafe me naya super.img banana behtar hai."),
+    "super_unreadable": (
+        "The file is damaged or is not a super image. Use official firmware instead.",
+        "File kharab hai ya super image nahi hai. Iski jagah official firmware use karo."),
+}
+M["fix_label"] = ("How to fix:", "Kaise theek karein:")
+
+
+def fix(code: str, **kw) -> str | None:
+    pair = FIX.get(code)
+    if not pair:
+        return None
+    s = pair[1] if LANG["code"] == "hi" else pair[0]
+    try:
+        return s.format(**kw)
+    except (KeyError, IndexError):
+        return s

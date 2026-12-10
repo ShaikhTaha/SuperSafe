@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from . import __version__
-from .i18n import human
+from .i18n import human, t
 from .planner import Plan, backup_name, BLOCK
 from .verify import VerifyError, VerifyReport, verify_super
 from .writer import Cancelled, WriteError, write_super
@@ -110,6 +110,8 @@ def _write_report(plan: Plan, rep: VerifyReport, out: str, backup: str, secs: fl
     lines += ["", "Safety checks:"]
     for f in plan.findings:
         lines.append(f"  [{f.level}] {f.text}")
+        if f.fix_text:
+            lines.append(f"            {t('fix_label')} {f.fix_text}")
     if plan.lpmake_args:
         quoted = " ".join(f'"{a}"' if " " in a else a for a in plan.lpmake_args)
         tail = " --sparse" if plan.sparse else ""
