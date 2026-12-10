@@ -5,7 +5,7 @@ import argparse
 import sys
 
 from . import __version__, engine, firmware, planner
-from .i18n import LANG, human
+from .i18n import LANG, human, t
 
 
 def main(argv=None) -> int:
@@ -23,6 +23,11 @@ def main(argv=None) -> int:
         LANG["code"] = "hi"
     try:
         fw = firmware.scan(a.folder)
+    except firmware.DumpFolder as e:
+        for level, code, params in e.findings:
+            print(f"[{level:7}] {t(code, **params)}")
+        print("\nNOT OFFICIAL FIRMWARE - nothing was built.")
+        return 2
     except firmware.FirmwareError as e:
         print("ERROR:", e)
         return 2

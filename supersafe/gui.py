@@ -23,6 +23,7 @@ class App:
         self.plan: planner.Plan | None = None
         self.jobs = 0
         self.stage_key = "building"
+        self.scan_findings = []
         self.pending_variant = False
         self.cancel_flag = threading.Event()
         self.result: engine.Result | None = None
@@ -171,6 +172,7 @@ class App:
         self.fw = None
         self.plan = None
         self.result = None
+        self.scan_findings = []
         self.tree.delete(*self.tree.get_children())
         self.banner.pack_forget()
         self.pb["value"] = 0
@@ -182,6 +184,8 @@ class App:
         try:
             fw = firmware.scan(d)
             self.q.put(("scanned", fw))
+        except firmware.DumpFolder as e:
+            self.q.put(("dump", e.findings))
         except Exception as e:  # noqa: BLE001
             self.q.put(("error", t("scan_fail", err=str(e))))
 
@@ -244,8 +248,12 @@ class App:
             else:
                 self.ack_chk.pack_forget()
         else:
+            for level, code, params in self.scan_findings:
+                self.txt.insert("end", f" {ICONS[level]}  ", (level, "bold"))
+                self.txt.insert("end", t(code, **params) + "\n", level if level != "INFO" else ())
             self.out_var.set("")
-            self.status.configure(text="")
+            self.status.configure(text=t("dump_status") if self.scan_findings else "",
+                                  foreground=COLORS["BLOCK"])
             self.ack_chk.pack_forget()
         self.txt.configure(state="disabled")
 
@@ -319,6 +327,10 @@ class App:
                 elif kind == "planned":
                     self.plan = data
                     self.render_findings()
+                elif kind == "dump":
+                    self.scan_findings = data
+                    self.render_findings()
+                    messagebox.showwarning(t("app_title"), t("dump_folder") + "\n\n" + t("need_official"))
                 elif kind == "error":
                     messagebox.showerror(t("app_title"), data)
                 elif kind == "stage":

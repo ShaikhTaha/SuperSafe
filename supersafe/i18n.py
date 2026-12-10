@@ -17,6 +17,46 @@ M: dict[str, tuple[str, str]] = {
     "factory_ok_semantic": (
         "Factory partition table found and valid. It will be used as-is (it matches the JSON).",
         "Factory partition table mila aur sahi hai. Wahi use hoga (JSON se match karta hai)."),
+    # ---- phone backups (readback dumps)
+    "dump_folder": (
+        "This folder is a BACKUP of one specific phone (readback dump), not official firmware. "
+        "It has no super_def recipe, so SuperSafe will not build from it.",
+        "Ye folder ek specific phone ka BACKUP (readback dump) hai, official firmware nahi. "
+        "Isme super_def recipe nahi hai, isliye SuperSafe isse build nahi karega."),
+    "dump_identity": (
+        "It contains that phone's identity/calibration partitions ({files}). NEVER flash these onto another "
+        "phone: it copies the IMEI (illegal) and can kill network and calibration.",
+        "Isme us phone ki identity/calibration partitions hain ({files}). Inko KABHI dusre phone par flash mat "
+        "karo: IMEI copy ho jata hai (illegal) aur network/calibration kharab ho sakta hai."),
+    "identity_in_firmware": (
+        "This firmware folder also contains identity/calibration partitions with real data ({files}). They "
+        "belong to one phone. Never flash them onto a customer's phone (IMEI/network damage).",
+        "Is firmware folder me identity/calibration partitions bhi hain, real data ke saath ({files}). Ye ek hi "
+        "phone ke hain. Customer ke phone par kabhi flash mat karo (IMEI/network kharab hoga)."),
+    "super_snapshot": (
+        "Its {file} was read from a phone in the middle of an OTA update (snapshot 'cow' partitions). "
+        "The data is incomplete: flashing it can leave a phone unbootable.",
+        "Iska {file} OTA update ke beech me phone se nikala gaya tha (snapshot 'cow' partitions). "
+        "Data adhoora hai: flash karne par phone boot nahi hoga."),
+    "super_fs_overflow": (
+        "In its {file}, the filesystem is bigger than its partition ({parts}). The data is incomplete: "
+        "do not flash this file.",
+        "Iske {file} me filesystem partition se bada hai ({parts}). Data adhoora hai: ye file flash mat karo."),
+    "super_device_written": (
+        "Its {file} partition table was rewritten by a phone, not made by the factory build. "
+        "Prefer official firmware.",
+        "Iske {file} ka partition table phone ne dobara likha hai, factory build ka nahi hai. "
+        "Official firmware use karo."),
+    "super_present_ok": (
+        "Its {file} looks consistent ({n} partitions), but it is still a copy from another phone.",
+        "Iska {file} theek dikhta hai ({n} partitions), lekin ye phir bhi dusre phone ki copy hai."),
+    "super_unreadable": (
+        "{file} could not be read as a super image: {err}",
+        "{file} super image ki tarah padh nahi paye: {err}"),
+    "need_official": (
+        "Use the official firmware package (with META\\super_def*.json and IMAGES) to build a clean super.img.",
+        "Saaf super.img banane ke liye official firmware package use karo (META\\super_def*.json aur IMAGES wala)."),
+    "dump_status": ("Not official firmware. Nothing to build.", "Official firmware nahi hai. Build karne ko kuch nahi."),
     "factory_bad": (
         "The factory partition table file is damaged: {err}. Re-download or re-extract the firmware.",
         "Factory partition table file kharab hai: {err}. Firmware dobara download/extract karo."),

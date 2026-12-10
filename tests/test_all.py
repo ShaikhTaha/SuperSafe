@@ -311,5 +311,71 @@ class TestEndToEnd(Base):
         self.assertEqual(fw.scatter_super_size, 256 << 20)
 
 
+class TestDumpDetection(Base):
+    """Phone backups (readback dumps) must be recognised and explained, never built from."""
+
+    def super_img(self, parts, cow=False):
+        """Write IMAGES-less folder super.img with the given {name: image bytes}."""
+        from supersafe.writer import write_super
+        b = lp.MetadataBuilder([lp.BlockDeviceInfo("super", 64 << 20)], "super", 65536, 2)
+        b.add_group("main_a", 60 << 20)
+        if cow:
+            b.add_group("cow", 0)
+        imgs = {}
+        for name, data in parts.items():
+            f = os.path.join(self.dir, "src_" + name + ".img")
+            with open(f, "wb") as fh:
+                fh.write(data)
+            imgs[name] = ImageSource(f)
+            b.resize_partition(b.add_partition(name, "cow" if name.endswith("-cow") else "main_a",
+                                               lp.ATTR_READONLY), len(data))
+        write_super(b.export(), imgs, os.path.join(self.dir, "super.img"), sparse=False)
+        for name in parts:
+            os.remove(os.path.join(self.dir, "src_" + name + ".img"))
+
+    def identity(self, *names, zero=False):
+        for n in names:
+            with open(os.path.join(self.dir, n), "wb") as f:
+                f.write(bytes(4096) if zero else os.urandom(4096))
+
+    def codes(self):
+        with self.assertRaises(firmware.DumpFolder) as cm:
+            firmware.scan(self.dir)
+        return [(lvl, code) for lvl, code, _ in cm.exception.findings]
+
+    def test_readback_with_snapshot_super(self):
+        self.identity("nvram.bin", "proinfo.bin", "nvdata.img")
+        self.super_img({"system_a": fx.erofs_image(256, 1), "system_a-cow": os.urandom(8192)}, cow=True)
+        c = self.codes()
+        self.assertIn(("BLOCK", "dump_folder"), c)
+        self.assertIn(("BLOCK", "dump_identity"), c)
+        self.assertIn(("BLOCK", "super_snapshot"), c)
+
+    def test_super_with_filesystem_bigger_than_partition(self):
+        self.super_img({"system_a": fx.erofs_image(256, 1, fs_blocks=300), "vendor_a": fx.erofs_image(64, 2)})
+        c = self.codes()
+        self.assertIn(("BLOCK", "super_fs_overflow"), c)
+        self.assertNotIn(("BLOCK", "dump_identity"), c)
+
+    def test_clean_super_is_reported_not_built(self):
+        self.super_img({"system_a": fx.erofs_image(256, 1), "odm_a": fx.ext4_image(64, 2)})
+        self.assertIn(("INFO", "super_present_ok"), self.codes())
+
+    def test_empty_or_single_identity_file_is_not_a_dump(self):
+        self.identity("nvram.bin", "proinfo.bin", zero=True)
+        self.identity("nvdata.img")
+        with self.assertRaises(firmware.FirmwareError) as cm:
+            firmware.scan(self.dir)
+        self.assertNotIsInstance(cm.exception, firmware.DumpFolder)
+
+    def test_identity_files_inside_official_firmware_need_confirmation(self):
+        fx.make(self.dir)
+        self.identity("nvram.bin", "proinfo.bin")
+        p = self.plan()
+        self.assertIn(("CONFIRM", "identity_in_firmware"), self.levels(p))
+        self.assertTrue(p.needs_confirm)
+        self.assertFalse(p.blocked)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -127,6 +127,8 @@ def _compare(factory: lp.Metadata, rebuilt: lp.Metadata) -> str | None:
 def make_plan(fw: Firmware, v: Variant, out_path: str | None = None, sparse: bool = True) -> Plan:
     plan = Plan(firmware=fw, variant=v, out_path=out_path or default_output(fw), sparse=sparse)
     plan.add(INFO, "region_info", label=v.label)
+    if fw.identity_files:
+        plan.add(CONFIRM, "identity_in_firmware", files=", ".join(fw.identity_files))
     for w in v.parse_warnings:
         lvl = BLOCK if w == "multiple_block_devices" else CONFIRM
         plan.add(lvl, f"variant_warning_{w}", file=os.path.basename(v.super_meta_path or ""))

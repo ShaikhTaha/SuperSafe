@@ -32,6 +32,8 @@ Click **Hinglish** (top right) to switch language.
 | Group and super size limits | The same rules Google's lpmake enforces |
 | Super size vs scatter / rawprogram | Catches firmware for a different model |
 | Free disk space, existing `super.img` | An existing file is kept as a backup, never overwritten |
+| Phone backups (readback dumps) | A folder holding one phone's `nvram`, `nvdata`, `proinfo` and similar files is flagged. Flashing those onto another phone copies its IMEI (illegal) and can kill the network |
+| An existing `super.img` taken from a phone | Blocked if it was read in the middle of an OTA update (snapshot `-cow` partitions) or if a filesystem is bigger than its partition, because the data is incomplete |
 
 ## What it checks after building
 

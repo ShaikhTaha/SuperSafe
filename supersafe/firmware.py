@@ -12,12 +12,20 @@ import re
 import struct
 from dataclasses import dataclass, field
 
-from . import lp
+from . import dump, lp
 from .sparse import ImageSource, SparseError
 
 
 class FirmwareError(Exception):
     pass
+
+
+class DumpFolder(FirmwareError):
+    """The folder is a phone backup (or holds a ready super.img), not official firmware."""
+
+    def __init__(self, findings: list[tuple[str, str, dict]]):
+        super().__init__("This folder is a phone backup, not official firmware.")
+        self.findings = findings
 
 
 def to_int(value, what: str) -> int:
@@ -105,6 +113,7 @@ class Firmware:
     scatter_super_file: str | None = None
     scatter_source: str | None = None
     notes: list[str] = field(default_factory=list)
+    identity_files: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------- discovery
@@ -142,13 +151,18 @@ def scan(path: str) -> Firmware:
         for f in sorted(glob.glob(os.path.join(glob.escape(d), "*.json"))):
             if os.path.basename(f).lower().startswith("super_def") and f not in json_files:
                 json_files.append(f)
+    dirs = [d for d in (root, fw.images_dir) if d]
     if not json_files:
+        findings = dump.inspect_folder(dirs)
+        if findings:
+            raise DumpFolder(findings)
         raise FirmwareError("No super_def*.json file was found. Select the extracted firmware folder "
                             "(the one that contains META and IMAGES).")
     version_info = _read_version_info(root)
     for jf in json_files:
         fw.variants.append(_parse_variant(fw, jf, version_info))
     _scan_scatter(fw)
+    fw.identity_files = dump.identity_files(dirs)
     return fw
 
 
