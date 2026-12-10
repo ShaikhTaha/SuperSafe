@@ -9,6 +9,8 @@ anything that could damage a customer's phone.
 A full beginner guide (what it does, every step, and what happens behind the scenes, in English and
 Hinglish) is built into the app: click **? Guide / Help** at the top right.
 
+![SuperSafe main window: all safety checks passed, ready to build](docs/images/checks.png)
+
 ## Download
 
 Download **SuperSafe.exe** from the [latest release](https://github.com/ShaikhTaha/SuperSafe/releases/latest).
@@ -23,12 +25,27 @@ the EXE is built by GitHub Actions from the public code.
 To run it:
 
 1. Click **More info** (the small link under the message).
+
+   ![Windows protected your PC: click More info](docs/images/warning-1.png)
+
 2. Click **Run anyway**.
+
+   ![After More info: click Run anyway](docs/images/warning-2.png)
 
 You only need to do this once for each new version.
 
 To check the download, compare its SHA-256 with the one shown on the release page. In PowerShell:
 `Get-FileHash SuperSafe.exe`
+
+## Screenshots
+
+*Made with a small demo firmware.*
+
+| All checks passed, ready to build | Built and verified: SAFE TO FLASH |
+|---|---|
+| ![Safety checks passed](docs/images/checks.png) | ![SAFE TO FLASH after byte-by-byte verification](docs/images/safe-to-flash.png) |
+| **Broken firmware is blocked, with a "How to fix" line** | **Built-in beginner guide (English and Hinglish)** |
+| ![Red problems block the build](docs/images/blocked.png) | ![In-app guide](docs/images/guide.png) |
 
 ## How to use
 
