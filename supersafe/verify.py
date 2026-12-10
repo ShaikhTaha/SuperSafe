@@ -165,7 +165,7 @@ def verify_super(out_path: str, expected: lp.Metadata, images: dict[str, ImageSo
                     raise VerifyError(f"Metadata slot {slot} ({kind}) has unexpected trailing bytes.")
         md = lp.parse_metadata(geo, r.read(lp.primary_metadata_offset(geo, 0), geo.metadata_max_size))
         rep.notes.append(f"Metadata: {len(md.partitions)} partitions, {len(md.groups)} groups, "
-                         f"{geo.metadata_slot_count} slots, header v10.{md.minor_version}"
+                         f"{geo.metadata_slot_count} slots, header v1.{md.minor_version}"
                          + (", Virtual A/B" if md.header_flags & lp.HEADER_FLAG_VIRTUAL_AB_DEVICE else ""))
         # 4. extents inside the device and non-overlapping
         sup = md.super_device

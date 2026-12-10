@@ -6,3 +6,7 @@ __pycache__/
 *.partial
 *.new
 *.spec
+Firmware/
+*.img
+*.zip
+*.ofp
