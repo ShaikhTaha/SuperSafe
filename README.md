@@ -25,6 +25,17 @@ Hinglish) is built into the app: click **? Guide / Help** at the top right.
 
 Click **Hinglish** (top right) to switch language.
 
+## Beta: tested phones
+
+SuperSafe is in **beta**. Please report every phone you try, good or bad. It takes 2 minutes:
+**[Report a test result](https://github.com/ShaikhTaha/SuperSafe/issues/new?template=1-tested.yml)** ·
+**[Report a problem](https://github.com/ShaikhTaha/SuperSafe/issues/new?template=2-problem.yml)**
+(needs a free GitHub account). Never post IMEI numbers or customer details.
+
+| Model | Firmware | Region | Chipset | Flash tool | Result | Reported by |
+|---|---|---|---|---|---|---|
+| *No reports yet. Be the first!* | | | | | | |
+
 ## What it checks before building
 
 | Check | Why |

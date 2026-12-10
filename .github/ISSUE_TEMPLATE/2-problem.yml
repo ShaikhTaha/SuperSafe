@@ -1,0 +1,44 @@
+name: "🐞 Problem or error in the app / App me problem"
+description: "SuperSafe showed an error, a red check you don't understand, or crashed. / Error, samajh na aane wala red check, ya app band ho gaya."
+title: "[Problem] <short description>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        First check **? Guide / Help > Common problems** inside the app. / Pehle app me **? Guide / Help > Aam problems** dekho.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? / Kya hua?"
+      description: "Copy the exact message (red/orange text or error box). A screenshot also helps. / Exact message copy karo. Screenshot bhi chalega."
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "Phone model and firmware / Phone model aur firmware"
+      placeholder: "CPH2477, CPH2477_11_F.20"
+  - type: dropdown
+    id: step
+    attributes:
+      label: "At which step? / Kis step par?"
+      options:
+        - "1. Selecting the folder / Folder chunte waqt"
+        - "2. Region (NV)"
+        - "3. Safety checks"
+        - "4. Build / verify"
+        - "App did not open / App nahi khula"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "SuperSafe version and Windows version"
+      placeholder: "1.0.1, Windows 10"
+  - type: textarea
+    id: files
+    attributes:
+      label: "Firmware folder contents (optional) / Folder me kya hai"
+      description: "List of files in META and IMAGES helps a lot. / META aur IMAGES ki file list se bahut madad milti hai."
+      render: text

@@ -1,0 +1,84 @@
+name: "✅ / ❌ Phone test result (tested on my phone)"
+description: "Tell us if the super.img from SuperSafe worked on a phone. Batao SuperSafe ka super.img phone par chala ya nahi."
+title: "[Test] <model> - <region> - worked / failed"
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! Every report helps other technicians. / Test karne ke liye shukriya! Har report dusre technicians ki madad karti hai.
+        Do NOT post IMEI numbers or customer details. / IMEI ya customer ki details post mat karo.
+  - type: dropdown
+    id: result
+    attributes:
+      label: "Result / Nateeja"
+      options:
+        - "✅ Worked - phone booted normally / Phone normal boot hua"
+        - "⚠️ Worked after a factory reset / Factory reset ke baad chala"
+        - "❌ Failed - bootloop or did not boot / Bootloop ya boot nahi hua"
+        - "❌ Flash tool showed an error / Flash tool ne error diya"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "Phone model / Phone model"
+      description: "Exact model number, e.g. CPH2477 (Settings > About phone, or box sticker)"
+      placeholder: "CPH2477 (OPPO A17)"
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: "Region / NV ID you chose / Jo region chuna"
+      placeholder: "IN - 00011011"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: "Firmware version / Firmware version"
+      description: "Name of the firmware package or version"
+      placeholder: "CPH2477_11_F.20"
+    validations:
+      required: true
+  - type: dropdown
+    id: chip
+    attributes:
+      label: "Chipset / Chipset"
+      options: ["MediaTek (MTK)", "Qualcomm", "Not sure / Pata nahi"]
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: "Flash tool used / Kaunsa flash tool use kiya"
+      placeholder: "SP Flash Tool v5 / UMT / fastboot ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: table
+    attributes:
+      label: "Step 2 'Factory table' column showed / Step 2 me 'Factory table' kya dikha"
+      options: ["✔ found", "✖ not found", "Don't remember / Yaad nahi"]
+  - type: dropdown
+    id: format
+    attributes:
+      label: "Sparse output ticked? / Sparse output tick tha?"
+      options: ["Yes (default) / Haan", "No (raw) / Nahi"]
+  - type: input
+    id: version
+    attributes:
+      label: "SuperSafe version"
+      description: "Shown in the window title / Window title me likha hai"
+      placeholder: "1.0.1"
+  - type: textarea
+    id: report
+    attributes:
+      label: "super.img.report.txt (optional, very helpful / bahut kaam ka)"
+      description: "Open super.img.report.txt (next to super.img) and paste it here. You can remove your folder names first. / File khol kar yahan paste karo. Folder naam hata sakte ho."
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Anything else? / Aur kuch?"
