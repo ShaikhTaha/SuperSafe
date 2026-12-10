@@ -310,6 +310,12 @@ FIX: dict[str, tuple[str, str]] = {
         "File kharab hai ya super image nahi hai. Iski jagah official firmware use karo."),
 }
 M["fix_label"] = ("How to fix:", "Kaise theek karein:")
+M["guide_btn"] = ("? Guide / Help", "? Guide / Madad")
+M["guide_title"] = ("Guide", "Guide")
+M["close_btn"] = ("Close", "Band karo")
+M["developed_by"] = ("Developed by {name}", "Developed by {name}")
+M["new_here"] = ("New here? Click for the full guide: what SuperSafe does and how",
+                 "Pehli baar? Poori guide ke liye click karo: SuperSafe kya karta hai aur kaise")
 
 
 def fix(code: str, **kw) -> str | None:

@@ -9,7 +9,7 @@ from .i18n import LANG, fix, human, t
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="supersafe", description="Safe, verified super.img builder.")
+    ap = argparse.ArgumentParser(prog="supersafe", description="Safe, verified super.img builder. Developed by Taha Shaikh.")
     ap.add_argument("folder", help="extracted firmware folder (contains META and IMAGES)")
     ap.add_argument("--nv", help="NV ID / region variant to build (required if there are several)")
     ap.add_argument("--out", help="output file (default: IMAGES/super.img)")
@@ -17,7 +17,7 @@ def main(argv=None) -> int:
     ap.add_argument("--yes", action="store_true", help="confirm warnings (never overrides red blockers)")
     ap.add_argument("--check", action="store_true", help="only run the safety checks")
     ap.add_argument("--hinglish", action="store_true")
-    ap.add_argument("--version", action="version", version=f"SuperSafe {__version__}")
+    ap.add_argument("--version", action="version", version=f"SuperSafe {__version__} - developed by Taha Shaikh")
     a = ap.parse_args(argv)
     if a.hinglish:
         LANG["code"] = "hi"

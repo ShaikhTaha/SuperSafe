@@ -4,6 +4,11 @@ SuperSafe builds the `super.img` that newer OPPO / realme / OnePlus firmware lea
 "super.img missing" problem). It is free, open source and works offline. It refuses to build
 anything that could damage a customer's phone.
 
+**Developed by Taha Shaikh.**
+
+A full beginner guide (what it does, every step, and what happens behind the scenes, in English and
+Hinglish) is built into the app: click **? Guide / Help** at the top right.
+
 ## How to use
 
 1. Extract the firmware. You need the folder that contains `META` and `IMAGES`.

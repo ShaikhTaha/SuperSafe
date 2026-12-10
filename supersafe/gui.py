@@ -3,16 +3,31 @@ from __future__ import annotations
 
 import os
 import queue
+import re
 import sys
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from . import __version__, engine, firmware, planner
+from . import __version__, engine, firmware, guide, planner
 from .i18n import LANG, fix, human, t
 
 COLORS = {"BLOCK": "#C62828", "CONFIRM": "#E65100", "INFO": "#2E7D32"}
 ICONS = {"BLOCK": "✖", "CONFIRM": "⚠", "INFO": "✔"}
+
+
+def _work_area(screen_h: int) -> tuple[int, int]:
+    """(top, height) of the screen area not covered by the taskbar."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            r = wintypes.RECT()
+            if ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0):  # SPI_GETWORKAREA
+                return r.top, r.bottom - r.top
+        except Exception:  # noqa: BLE001
+            pass
+    return 0, screen_h - 60
 
 
 class App:
@@ -30,8 +45,9 @@ class App:
 
         root.title(f"{t('app_title')}  v{__version__}")
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
-        w, h = min(1100, sw - 40), min(860, sh - 80)
-        root.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{max(0, (sh - h) // 3)}")
+        top_y, avail = _work_area(sh)
+        w, h = min(1100, sw - 40), min(860, avail - 50)  # 50: title bar and borders
+        root.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{top_y + max(0, (avail - 50 - h) // 3)}")
         root.minsize(820, 600)
         style = ttk.Style()
         if "vista" in style.theme_names():
@@ -48,6 +64,20 @@ class App:
         self.title_lbl.pack(side="left")
         self.lang_btn = ttk.Button(top, command=self.toggle_lang, width=10)
         self.lang_btn.pack(side="right")
+        self.guide_btn = ttk.Button(top, command=lambda: self.open_guide("quick"), width=14)
+        self.guide_btn.pack(side="right", padx=(0, 6))
+        self.guide_win: GuideWindow | None = None
+
+        # footer: credit (packed first so it stays at the very bottom)
+        foot = ttk.Frame(outer)
+        foot.pack(side="bottom", fill="x", pady=(6, 0))
+        self.credit_lbl = ttk.Label(foot, foreground="#555", cursor="hand2",
+                                    font=("Segoe UI", 9, "italic"))
+        self.credit_lbl.pack(side="right")
+        self.credit_lbl.bind("<Button-1>", lambda e: self.open_guide("about"))
+        self.newhere_lbl = ttk.Label(foot, foreground="#1565C0", cursor="hand2")
+        self.newhere_lbl.pack(side="left")
+        self.newhere_lbl.bind("<Button-1>", lambda e: self.open_guide("what"))
 
         # step 1
         self.f1 = ttk.LabelFrame(outer, style="Step.TLabelframe", padding=8)
@@ -132,6 +162,11 @@ class App:
         self.root.title(f"{t('app_title')}  v{__version__}")
         self.title_lbl.configure(text=t("app_title"))
         self.lang_btn.configure(text=t("lang_btn"))
+        self.guide_btn.configure(text=t("guide_btn"))
+        self.credit_lbl.configure(text=t("developed_by", name=guide.DEVELOPER))
+        self.newhere_lbl.configure(text=t("new_here"))
+        if self.guide_win and self.guide_win.alive():
+            self.guide_win.refresh()
         self.f1.configure(text=t("step1"))
         self.f2.configure(text=t("step2"))
         self.f3.configure(text=t("step3"))
@@ -157,6 +192,14 @@ class App:
         if self.result:
             self.show_result(self.result)
             self.stage.configure(text=t(self.stage_key))
+
+    def open_guide(self, key: str = "quick"):
+        if self.guide_win and self.guide_win.alive():
+            self.guide_win.show(key)
+            self.guide_win.win.lift()
+            self.guide_win.win.focus_force()
+        else:
+            self.guide_win = GuideWindow(self.root, key)
 
     # ------------------------------------------------------------ step 1
     def browse(self):
@@ -369,6 +412,96 @@ class App:
                 return
             self.cancel_flag.set()
         self.root.destroy()
+
+
+class GuideWindow:
+    """Guide / help window: topic list on the left, readable text on the right."""
+
+    def __init__(self, root: tk.Tk, key: str):
+        self.win = tk.Toplevel(root)
+        self.key = key
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        top_y, avail = _work_area(sh)
+        w, h = min(1000, sw - 60), min(760, avail - 80)
+        self.win.geometry(f"{w}x{h}+{max(0, (sw - w) // 2 + 30)}+{top_y + 20}")
+        self.win.minsize(700, 450)
+
+        outer = ttk.Frame(self.win, padding=10)
+        outer.pack(fill="both", expand=True)
+        foot = ttk.Frame(outer)
+        foot.pack(side="bottom", fill="x", pady=(6, 0))
+        self.credit = ttk.Label(foot, foreground="#555", font=("Segoe UI", 9, "italic"))
+        self.credit.pack(side="left")
+        self.close_btn = ttk.Button(foot, command=self.win.destroy)
+        self.close_btn.pack(side="right")
+
+        self.lst = tk.Listbox(outer, width=36, activestyle="none", exportselection=False,
+                              font=("Segoe UI", 10), relief="flat", background="#F3F6FA",
+                              selectbackground="#1565C0", selectforeground="white", highlightthickness=0)
+        self.lst.pack(side="left", fill="y", padx=(0, 8))
+        self.lst.bind("<<ListboxSelect>>", self._on_pick)
+
+        wrap = ttk.Frame(outer)
+        wrap.pack(side="left", fill="both", expand=True)
+        self.txt = tk.Text(wrap, wrap="word", font=("Segoe UI", 10), relief="flat", padx=14, pady=10,
+                           background="#FFFFFF", state="disabled", spacing1=1, spacing3=2)
+        sb = ttk.Scrollbar(wrap, command=self.txt.yview)
+        self.txt.configure(yscrollcommand=sb.set)
+        self.txt.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.txt.tag_configure("title", font=("Segoe UI", 15, "bold"), foreground="#0D47A1", spacing3=8)
+        self.txt.tag_configure("h", font=("Segoe UI", 11, "bold"), foreground="#1565C0", spacing1=10,
+                               spacing3=3)
+        self.txt.tag_configure("bullet", lmargin1=12, lmargin2=28)
+        self.txt.tag_configure("warn", foreground=COLORS["BLOCK"], font=("Segoe UI", 10, "bold"),
+                               lmargin1=0, lmargin2=16, spacing1=6)
+        self.txt.tag_configure("sub", lmargin1=34, lmargin2=50)
+        self.txt.tag_configure("code", font=("Consolas", 10), foreground="#37474F", lmargin1=16,
+                               background="#F5F5F5")
+        self.txt.tag_configure("gap", font=("Segoe UI", 4))
+        self.refresh()
+
+    def alive(self) -> bool:
+        try:
+            return bool(self.win.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def refresh(self):
+        lang = LANG["code"]
+        self.win.title(f"{t('guide_title')} - SuperSafe v{__version__}")
+        self.close_btn.configure(text=t("close_btn"))
+        self.credit.configure(text=t("developed_by", name=guide.DEVELOPER))
+        self.lst.delete(0, "end")
+        for i, (k, titles, _) in enumerate(guide.TOPICS):
+            self.lst.insert("end", f" {i + 1}. {titles[1 if lang == 'hi' else 0]}")
+        self.show(self.key)
+
+    def _on_pick(self, _e=None):
+        sel = self.lst.curselection()
+        if sel:
+            self.show(guide.TOPICS[sel[0]][0])
+
+    def show(self, key: str):
+        self.key = key
+        idx = next(i for i, tp in enumerate(guide.TOPICS) if tp[0] == key)
+        self.lst.selection_clear(0, "end")
+        self.lst.selection_set(idx)
+        self.lst.see(idx)
+        title, body = guide.topic(key, LANG["code"])
+        self.txt.configure(state="normal")
+        self.txt.delete("1.0", "end")
+        self.txt.insert("end", title + "\n", "title")
+        prefix = {"bullet": "•  ", "sub": "–  ", "warn": "⚠  "}
+        for kind, text in guide.blocks(body):
+            if kind == "blank":
+                self.txt.insert("end", "\n", "gap")
+            else:
+                tag = kind if kind != "text" else ()
+                mark = "" if re.match(r"\d+\. ", text) else prefix.get(kind, "")  # numbered steps need no dot
+                self.txt.insert("end", mark + text + "\n", tag)
+        self.txt.configure(state="disabled")
+        self.txt.yview_moveto(0)
 
 
 def main():
