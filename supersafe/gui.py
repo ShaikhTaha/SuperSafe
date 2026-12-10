@@ -149,7 +149,7 @@ class App:
         self.stage.pack(anchor="w", pady=(6, 2))
         self.pb = ttk.Progressbar(self.f4, maximum=1000)
         self.pb.pack(fill="x")
-        self.banner = tk.Label(self.f4, font=("Segoe UI", 12, "bold"), anchor="w", justify="left",
+        self.banner = tk.Label(self.f4, font=("Segoe UI", 11, "bold"), anchor="w", justify="left",
                                wraplength=1000, padx=8, pady=6)
 
         self.refresh_texts()
@@ -218,7 +218,7 @@ class App:
         self.result = None
         self.scan_findings = []
         self.tree.delete(*self.tree.get_children())
-        self.banner.pack_forget()
+        self.hide_banner()
         self.pb["value"] = 0
         self.stage.configure(text="")
         self.render_findings()
@@ -261,7 +261,7 @@ class App:
         v = self.fw.variants[int(sel[0])]
         self.ack_var.set(False)
         self.result = None
-        self.banner.pack_forget()
+        self.hide_banner()
         self.run_bg(self._plan, v, self.sparse_var.get())
 
     def _plan(self, v, sparse):
@@ -326,7 +326,7 @@ class App:
             return
         self.cancel_flag.clear()
         self.result = None
-        self.banner.pack_forget()
+        self.hide_banner()
         self.run_bg(self._build, p, self.ack_var.get())
 
     def _build(self, p, confirmed):
@@ -340,7 +340,10 @@ class App:
         self.cancel_flag.set()
 
     def show_result(self, r: engine.Result):
-        self.banner.pack(fill="x", pady=(8, 0))
+        # the result replaces the progress bar, so the safety checks stay visible on small screens
+        self.stage.pack_forget()
+        self.pb.pack_forget()
+        self.banner.pack(fill="x", pady=(6, 0))
         if r.ok:
             msg = t("done_ok") + "\n" + r.out_path + "   (" + \
                 t("report_saved", file=os.path.basename(r.report_path)) + ")\n" + t("flash_hint")
@@ -349,6 +352,13 @@ class App:
             self.banner.configure(text=t("cancelled"), background="#FFF3E0", foreground="#E65100")
         else:
             self.banner.configure(text=t("done_fail", err=r.message), background="#FFEBEE", foreground="#B71C1C")
+
+    def hide_banner(self):
+        """Remove the result message and bring back the progress line and bar."""
+        self.banner.pack_forget()
+        if not self.stage.winfo_manager():
+            self.stage.pack(anchor="w", pady=(6, 2))
+            self.pb.pack(fill="x")
 
     def open_folder(self):
         if self.result and self.result.ok:
