@@ -1,11 +1,12 @@
 """
 Independent read-back verification of a finished super image.
 
-This module deliberately does NOT reuse the writer or the sparse reader used to
-build the image. It has its own minimal sparse decoder, re-reads the output the
-way a phone would (geometry -> metadata slots -> extents) using the same
-validation rules as AOSP liblp reader.cpp, and compares every byte of every
-partition against the source image.
+This module deliberately does NOT reuse the writer. It has its own minimal
+sparse decoder for the output, re-reads it the way a phone would (geometry ->
+metadata slots -> extents) using the same validation rules as AOSP liblp
+reader.cpp, and compares every byte of every partition against the source
+image. Source images are read with sparse.ImageSource; that decoder is checked
+byte-for-byte against Google's lpmake in CI (tests/compare_lpmake.py).
 """
 from __future__ import annotations
 

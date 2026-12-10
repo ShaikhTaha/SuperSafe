@@ -279,6 +279,21 @@ class TestEndToEnd(Base):
         self.assertFalse(os.path.exists(p.out_path))
         self.assertFalse([f for f in os.listdir(os.path.join(self.dir, "IMAGES")) if "partial" in f or f.endswith(".new")])
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows refuses to rename an open file")
+    def test_output_locked_by_flash_tool(self):
+        fx.make(self.dir)
+        self.assertTrue(engine.run(self.plan(), False).ok)
+        p = self.plan()
+        with open(p.out_path, "rb") as held:          # e.g. SP Flash Tool still has it open
+            r = engine.run(p, False)
+            self.assertFalse(r.ok)
+            self.assertIn("in use", r.message)
+            leftovers = [f for f in os.listdir(os.path.dirname(p.out_path))
+                         if f.endswith((".new", ".partial")) or ".backup-" in f]
+            self.assertEqual(leftovers, [])
+            self.assertTrue(held.read(4))
+        self.assertTrue(engine.run(self.plan(), False).ok)   # works again once it is closed
+
     def test_verifier_catches_corruption(self):
         fx.make(self.dir, sparse_images=())
         p = self.plan(sparse=False)

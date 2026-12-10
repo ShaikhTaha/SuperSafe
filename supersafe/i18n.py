@@ -310,7 +310,12 @@ FIX: dict[str, tuple[str, str]] = {
         "File kharab hai ya super image nahi hai. Iski jagah official firmware use karo."),
 }
 M["fix_label"] = ("How to fix:", "Kaise theek karein:")
-M["guide_btn"] = ("? Guide / Help", "? Guide / Madad")
+M["output_in_use"] = (
+    "{file} is in use by another program (for example a flash tool). Close that program, then build again. "
+    "Nothing was changed.",
+    "{file} kisi aur program me khula hai (jaise flash tool). Wo program band karo, phir dobara build karo. "
+    "Kuch bhi change nahi hua.")
+M["guide_btn"] =("? Guide / Help", "? Guide / Madad")
 M["guide_title"] = ("Guide", "Guide")
 M["close_btn"] = ("Close", "Band karo")
 M["developed_by"] = ("Developed by {name}", "Developed by {name}")

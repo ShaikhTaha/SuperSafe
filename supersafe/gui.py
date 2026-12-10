@@ -345,8 +345,8 @@ class App:
         self.pb.pack_forget()
         self.banner.pack(fill="x", pady=(6, 0))
         if r.ok:
-            msg = t("done_ok") + "\n" + r.out_path + "   (" + \
-                t("report_saved", file=os.path.basename(r.report_path)) + ")\n" + t("flash_hint")
+            saved = ("   (" + t("report_saved", file=os.path.basename(r.report_path)) + ")") if r.report_path else ""
+            msg = t("done_ok") + "\n" + r.out_path + saved + "\n" + t("flash_hint")
             self.banner.configure(text=msg, background="#E8F5E9", foreground="#1B5E20")
         elif r.cancelled:
             self.banner.configure(text=t("cancelled"), background="#FFF3E0", foreground="#E65100")

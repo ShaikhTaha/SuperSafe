@@ -229,8 +229,8 @@ Nothing can override a red problem. This is on purpose.
 - Partition groups and the total stay within the super size.
 - Super size matches the phone's scatter / rawprogram: catches firmware for a different model.
 - Enough free disk space for the output.
-- Identity partitions (nvram, nvdata, proinfo, persist ...) with real data: you get a reminder to untick
-  them in the flash tool.
+- Identity partitions with real data (MediaTek: nvram, nvdata, nvcfg, proinfo, protect1/2, otp; Qualcomm:
+  modemst1/2, fsg, fsc): you get a reminder to untick them in the flash tool.
 
 # The sparse option
 "Sparse output" is ticked by default. A sparse file skips empty space, so it is much smaller and faster
@@ -254,8 +254,8 @@ Red problem ko koi bhi override nahi kar sakta. Ye jaan-boojh kar hai.
 - Partition groups aur total size, super size ke andar hai.
 - Super size phone ke scatter / rawprogram se match karta hai: dusre model ka firmware pakad leta hai.
 - Output ke liye disk me kaafi jagah hai.
-- Identity partitions (nvram, nvdata, proinfo, persist ...) real data ke saath hon to yaad dilata hai ki
-  flash tool me unhe untick karo.
+- Identity partitions real data ke saath hon (MediaTek: nvram, nvdata, nvcfg, proinfo, protect1/2, otp;
+  Qualcomm: modemst1/2, fsg, fsc) to yaad dilata hai ki flash tool me unhe untick karo.
 
 # Sparse option
 "Sparse output" default me tick hai. Sparse file khaali jagah skip karti hai, isliye bahut chhoti aur
@@ -492,6 +492,10 @@ This firmware is for another model or variant. Check the exact model number and 
 # Orange: no factory partition table
 The build is still possible. Test the result on one phone before using it on customers' phones.
 
+# "super.img is in use by another program"
+A flash tool (or another program) still has the old super.img open. Close the flash tool, then click Build
+again. Nothing was changed.
+
 # Not enough disk space
 Empty the Recycle Bin, delete old firmware, or move the firmware to a drive with more space.
 
@@ -518,6 +522,10 @@ Ye firmware kisi aur model/variant ka hai. Exact model number check karo aur sah
 
 # Orange: factory partition table nahi mila
 Build phir bhi ho sakta hai. Customers ke phone se pehle ek phone par test karo.
+
+# "super.img kisi aur program me khula hai"
+Flash tool (ya koi aur program) ne purana super.img khol rakha hai. Flash tool band karo, phir dobara Build
+dabao. Kuch bhi change nahi hua.
 
 # Disk me jagah kam hai
 Recycle Bin khaali karo, purane firmware delete karo, ya firmware zyada jagah wali drive par rakho.

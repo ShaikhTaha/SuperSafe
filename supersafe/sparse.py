@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import os
 import struct
-import zlib
 from typing import BinaryIO, Iterator
 
 SPARSE_MAGIC = 0xED26FF3A
@@ -177,8 +176,6 @@ def _read_sparse_layout(path: str) -> dict:
         pos = file_hdr_sz
         chunks = []
         blocks_seen = 0
-        crc = 0
-        crc_checked = False
         for i in range(total_chunks):
             f.seek(pos)
             ch = f.read(CHUNK_HEADER_LEN)
@@ -213,7 +210,6 @@ def _read_sparse_layout(path: str) -> dict:
             elif ctype == CHUNK_CRC32:
                 if data_len != 4:
                     raise SparseError(f"{name}: corrupt crc chunk {i + 1}")
-                crc_checked = True
             else:
                 raise SparseError(f"{name}: unknown chunk type 0x{ctype:04X}")
             pos = data_off + data_len
@@ -222,7 +218,6 @@ def _read_sparse_layout(path: str) -> dict:
         if blocks_seen != total_blks:
             raise SparseError(f"{name}: chunks cover {blocks_seen} blocks but header says {total_blks} "
                               "(file truncated or corrupt)")
-    _ = (crc, crc_checked, zlib)
     return {"blk_sz": blk_sz, "total_blks": total_blks, "chunks": chunks}
 
 
@@ -295,8 +290,6 @@ class SparseWriter:
                 del p[4][:cut]
             p[1] += head_n
             p[2] -= head_n
-        if p and p[0] == "fill" and p[2] == self.max_blocks:
-            pass  # kept pending: it may still be extended? No - libsparse splits only >max.
 
     def _flush(self) -> None:
         p = self.pending

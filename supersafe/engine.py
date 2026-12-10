@@ -53,11 +53,25 @@ def run(plan: Plan, confirmed: bool,
             return Result(False, "cancelled", cancelled=True)
         return Result(False, f"{type(e).__name__}: {e}")
     # only now touch the existing file
-    if os.path.exists(out):
-        backup = backup_name(out)
-        os.replace(out, backup)
-    os.replace(out + ".new", out)
-    report = _write_report(plan, rep, out, backup, time.time() - started)
+    try:
+        if os.path.exists(out):
+            backup = backup_name(out)
+            os.replace(out, backup)
+        try:
+            os.replace(out + ".new", out)
+        except OSError:
+            if backup:
+                os.replace(backup, out)      # put the old file back
+            raise
+    except OSError as e:
+        _rm(out + ".new")
+        if isinstance(e, PermissionError):
+            return Result(False, t("output_in_use", file=os.path.basename(out)))
+        return Result(False, f"{type(e).__name__}: {e}")
+    try:
+        report = _write_report(plan, rep, out, backup, time.time() - started)
+    except OSError:
+        report = ""                           # super.img is verified and in place; the report is extra
     return Result(True, "ok", out_path=out, report_path=report, backup_path=backup, verify=rep)
 
 
